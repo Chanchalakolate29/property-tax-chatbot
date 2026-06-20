@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaxEase AI — Municipal Property Tax Portal with AI-powered chatbot assistant. Search properties, calculate taxes, simulate payments, and get instant help from an intelligent assistant.">
+    <title>TaxEase AI - Municipal Property Tax & Assistant</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>" type="image/svg+xml">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/index.css?v=2.0">
+    
+    <!-- Icons (Lucide Icons via ESM) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Background Glow Blobs -->
+    <div class="glow-bg-blob blob-1"></div>
+    <div class="glow-bg-blob blob-2"></div>
+    <div class="glow-bg-blob blob-3"></div>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="calculator"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>TaxEase <span class="accent-text">AI</span></h1>
+                    <span class="sub-text">Municipal Property Tax Portal</span>
+                </div>
+            </div>
+            
+            <div style="display:flex; align-items:center; gap:12px;">
+                <!-- Language Toggle Button -->
+                <button class="btn-theme-toggle" id="lang-toggle-btn" title="Switch Language (English / मराठी)" style="font-weight: 700; font-size: 0.85rem; font-family: var(--font-heading);">
+                    मरा
+                </button>
+
+                <!-- Help Tour Button -->
+                <button class="btn-theme-toggle" id="btn-take-tour" title="Take UI Walkthrough Tour">
+                    <i data-lucide="help-circle"></i>
+                </button>
+
+                <!-- Theme Toggle Button -->
+                <button class="btn-theme-toggle" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon" style="display:none;"></i>
+                </button>
+                
+                <div class="header-auth" id="header-auth-section">
+                    <!-- Dynamically loaded guest/logged-in states -->
+                    <button class="btn btn-secondary" id="btn-show-login">
+                        <i data-lucide="user"></i> Sign In / Register
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Grid -->
+        <main class="app-main">
+            
+            <!-- Left Side Panel (Tabs & Content) -->
+            <section class="main-content">
+                
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-btn active" data-tab="search-tab">
+                        <i data-lucide="search"></i> Property Portal
+                    </button>
+                    <button class="tab-btn" data-tab="calc-tab">
+                        <i data-lucide="percent"></i> Tax Calculator
+                    </button>
+                    <button class="tab-btn" data-tab="history-tab" id="tab-payment-history" style="display: none;">
+                        <i data-lucide="receipt"></i> My Payments
+                    </button>
+                </nav>
+
+                <!-- Tab Contents -->
+                <div class="tab-container">
+                    
+                    <!-- Tab 1: Property Search -->
+                    <div class="tab-pane active" id="search-tab">
+                        <div class="section-card intro-card">
+                            <h2>Verify & Pay Property Tax</h2>
+                            <p>Search for property records by entering a **Property ID** (e.g., `PROP001`, `PROP002`) or **Owner Name** (e.g., `John Doe`). Access outstanding invoices, generate receipts, or request guidance from the AI Assistant.</p>
+                        </div>
+
+                        <div class="search-box-wrapper">
+                            <form id="property-search-form" class="search-form">
+                                <div class="input-group">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="search-input" placeholder="Enter Property ID or Owner Name..." required autocomplete="off">
+                                    <button type="submit" class="btn btn-primary">Search</button>
+                                </div>
+                            </form>
+                            <div class="quick-tags">
+                                <span class="tag-label">Sample IDs:</span>
+                                <button class="tag-btn" onclick="quickSearch('PROP001')">PROP001 (Unpaid)</button>
+                                <button class="tag-btn" onclick="quickSearch('PROP002')">PROP002 (Partial)</button>
+                                <button class="tag-btn" onclick="quickSearch('PROP004')">PROP004 (Paid)</button>
+                            </div>
+                        </div>
+
+                        <div id="search-results" class="results-container">
+                            <!-- Search results cards are loaded dynamically -->
+                            <div class="empty-state">
+                                <i data-lucide="building-2"></i>
+                                <p>Search for a property to see records, invoices, and transaction logs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Tax Calculator -->
+                    <div class="tab-pane" id="calc-tab">
+                        <div class="section-card intro-card">
+                            <h2>Estimate Your Property Tax</h2>
+                            <p>Calculate estimated annual property tax based on construction year, area, category, and municipal zone. Our AI assistant can also walk you through these estimations in the chat.</p>
+                        </div>
+
+                        <div class="calculator-grid">
+                            <!-- Left: Form Controls -->
+                            <form id="tax-calculator-form" class="calculator-form glass-card">
+                                <div class="form-group">
+                                    <label for="calc-area">Property Built Area (Sq.Ft.)</label>
+                                    <div class="range-wrapper">
+                                        <input type="range" id="calc-area" name="area_sqft" min="100" max="10000" step="50" value="1200">
+                                        <span class="range-value" id="calc-area-val">1200 sqft</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-6">
+                                        <label for="calc-type">Property Category</label>
+                                        <select id="calc-type" name="property_type">
+                                            <option value="Residential" selected>Residential (1.0x)</option>
+                                            <option value="Commercial">Commercial (1.8x)</option>
+                                            <option value="Industrial">Industrial (2.2x)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="calc-zone">Location Zone</label>
+                                        <select id="calc-zone" name="zone">
+                                            <option value="Zone A" selected>Zone A (₹2.00/sqft)</option>
+                                            <option value="Zone B">Zone B (₹1.50/sqft)</option>
+                                            <option value="Zone C">Zone C (₹1.00/sqft)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="calc-year">Year of Construction</label>
+                                    <div class="range-wrapper">
+                                        <input type="range" id="calc-year" name="construction_year" min="1980" max="2026" step="1" value="2020">
+                                        <span class="range-value" id="calc-year-val">2020</span>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Right: Computation Card -->
+                            <div class="calculation-result-card glass-card">
+                                <div class="calc-header">
+                                    <h3>Estimated Annual Tax</h3>
+                                    <div class="pulse-indicator"></div>
+                                </div>
+                                <div class="calc-amount-wrapper">
+                                    <span class="currency">₹</span>
+                                    <span class="amount" id="calc-amount-display">2,160.00</span>
+                                </div>
+                                <div class="calc-formula-details">
+                                    <div class="formula-row">
+                                        <span>Formula:</span>
+                                        <code>Area * Base Rate * Type Multiplier * Age Factor</code>
+                                    </div>
+                                    <hr class="calc-divider">
+                                    <ul class="formula-breakdown" id="calc-formula-breakdown">
+                                        <li><span>Base Rate (Zone A):</span> <strong>₹2.00 / sqft</strong></li>
+                                        <li><span>Category Multiplier (Residential):</span> <strong>1.0x</strong></li>
+                                        <li><span>Age Depreciation Factor (< 5 years):</span> <strong>1.0x</strong></li>
+                                    </ul>
+                                </div>
+                                <button class="btn btn-secondary btn-full" id="btn-chat-estimate">
+                                    <i data-lucide="message-square"></i> Consult AI About This Estimate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Logged-in User Payments -->
+                    <div class="tab-pane" id="history-tab">
+                        <div class="section-card intro-card">
+                            <h2>My Property & Payment History</h2>
+                            <p>Here are the properties associated with your registered profile and your complete municipal payment receipts.</p>
+                        </div>
+                        
+                        <!-- Chart Section -->
+                        <div class="section-card glass-card" id="payment-chart-section" style="display: none; margin-bottom: 24px; padding: 20px;">
+                            <h3 style="font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: #fff; display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="bar-chart-3" style="width: 18px; height: 18px; color: var(--color-primary);"></i>
+                                Payment Analytics & Trends
+                            </h3>
+                            <div class="chart-canvas-wrapper" style="position: relative; height: 260px; width: 100%;">
+                                <canvas id="payment-trends-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="user-properties-list">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Right Side Panel (Chatbot Console) -->
+            <section class="chatbot-panel glass-card">
+                <div class="chat-header">
+                    <div class="bot-avatar">
+                        <div class="avatar-pulse"></div>
+                        <i data-lucide="bot"></i>
+                    </div>
+                    <div class="chat-title-info">
+                        <h3>TaxEase AI Assistant</h3>
+                        <div class="bot-status" id="bot-status-text">Online • Chatbot</div>
+                    </div>
+                    <button class="btn-clear-chat" onclick="clearChatHistory()" title="Clear Chat">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Body -->
+                <div class="chat-messages" id="chat-messages-container">
+                    <!-- Default initial message -->
+                    <div class="message bot-message" id="default-welcome-msg">
+                        <div class="message-content">
+                            <h3 id="welcome-title">🏛️ Welcome to TaxEase AI — PCMC Assistant!</h3>
+                            <p id="welcome-text">Hello! I am your AI assistant for <strong>Pimpri Chinchwad Municipal Corporation (PCMC)</strong> property tax. Ask me anything about payments, due dates, rebates, or penalties — or try a suggestion below:</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Quick Suggestions -->
+                <div class="chat-suggestions" id="chat-suggestions-container">
+                    <button class="suggest-btn" data-query="Check status of property PROP001">🔍 Status of PROP001</button>
+                    <button class="suggest-btn" data-query="What is the last date for PCMC property tax payment?">📅 PCMC due date?</button>
+                    <button class="suggest-btn" data-query="What discounts and rebates are available on PCMC property tax?">🎁 Rebates & discounts?</button>
+                    <button class="suggest-btn" data-query="What is the penalty for late payment of PCMC property tax?">⚠️ Late payment penalty?</button>
+                    <button class="suggest-btn" data-query="How do I pay PCMC property tax online?">💻 Pay PCMC tax online</button>
+                    <button class="suggest-btn" data-query="What properties are exempted from paying PCMC property tax?">🚫 Exempted properties?</button>
+                    <button class="suggest-btn" data-query="Calculate tax for 1500 sqft Commercial in Zone B built in 2018">🧮 Estimate 1500 sqft commercial</button>
+                    <button class="suggest-btn" data-query="How do I contact PCMC for property tax help?">📞 PCMC contact info</button>
+                </div>
+
+                <!-- Chat Input Footer -->
+                <div class="chat-footer">
+                    <form id="chat-input-form" class="chat-form">
+                        <button type="button" class="btn btn-secondary btn-round" id="btn-mic-input" title="Voice Input (Speech-to-Text)" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="mic" class="mic-icon"></i>
+                        </button>
+                        <input type="text" id="chat-input" placeholder="Ask about PCMC tax, PROP001, due dates, rebates..." required autocomplete="off">
+                        <button type="submit" class="btn btn-primary btn-round" id="btn-send-chat">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>&copy; 2026 TaxEase AI • Municipal Property Tax Portal. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <span class="divider">•</span>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <span class="divider">•</span>
+                    <a href="#" class="footer-link">Contact Support</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Auth Modal (Sign In / Register) -->
+        <div class="modal-backdrop" id="auth-modal">
+            <div class="modal-container glass-card">
+                <div class="modal-header">
+                    <h3 id="auth-modal-title">Sign In to TaxEase</h3>
+                    <button class="modal-close" id="btn-close-auth-modal">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- Form Selection Tabs -->
+                    <div class="auth-toggle">
+                        <button class="auth-toggle-btn active" id="toggle-login">Sign In</button>
+                        <button class="auth-toggle-btn" id="toggle-register">Create Account</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form active">
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" placeholder="Enter username (e.g. johndoe)" required autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+                        </div>
+                        <div class="error-msg" id="login-error"></div>
+                        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                        <div class="auth-hint">Demo username: <code>johndoe</code>, password: <code>password123</code></div>
+                    </form>
+
+                    <!-- Registration Form -->
+                    <form id="register-form" class="auth-form">
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="reg-firstname">First Name</label>
+                                <input type="text" id="reg-firstname" placeholder="First Name">
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="reg-lastname">Last Name</label>
+                                <input type="text" id="reg-lastname" placeholder="Last Name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-username">Username *</label>
+                            <input type="text" id="reg-username" placeholder="Choose a username" required autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">Email Address</label>
+                            <input type="email" id="reg-email" placeholder="email@example.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Password *</label>
+                            <input type="password" id="reg-password" placeholder="Choose a strong password" required autocomplete="new-password">
+                        </div>
+                        <div class="error-msg" id="register-error"></div>
+                        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Modal -->
+        <div class="modal-backdrop" id="payment-modal">
+            <div class="modal-container glass-card payment-modal-container">
+                <div class="modal-header">
+                    <h3>Municipal Payment Simulator</h3>
+                    <button class="modal-close" id="btn-close-payment-modal">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="payment-modal-body">
+                    <!-- Dynamic payment form loaded in JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="/static/js/index.js?v=2.1"></script>
+    <script>
+        // Initialize lucide icons on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
